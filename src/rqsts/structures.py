@@ -1,5 +1,6 @@
 import collections.abc
 
+
 class CaseInsensitiveDict(collections.abc.MutableMapping):
     """
     A case-insensitive ``dict``-like object.

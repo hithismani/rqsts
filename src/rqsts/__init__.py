@@ -1,14 +1,30 @@
 from .rqsts import (
-    Session,
-    Response,
     request,
     get,
+    head,
     post,
+    patch,
     put,
     delete,
-    head,
     options,
-    patch
+    Session,
+    Response,
+    PreparedRequest,
 )
-from . import exceptions
+from .exceptions import *
 from .status_codes import codes
+
+__all__ = [
+    "request",
+    "get",
+    "head",
+    "post",
+    "patch",
+    "put",
+    "delete",
+    "options",
+    "Session",
+    "Response",
+    "PreparedRequest",
+    "codes",
+]

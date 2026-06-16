@@ -95,6 +95,13 @@ Because `rqsts` passes `**kwargs` directly down to the underlying `aiohttp.Clien
 - Custom `aiohttp.ClientTimeout` objects
 - ...and more.
 
+### Optional Dependencies
+To achieve 100% feature parity with the `requests` library's `response.apparent_encoding` feature, you can optionally install `charset_normalizer`:
+```bash
+pip install charset_normalizer
+```
+If installed, `rqsts` will automatically use it to guess the encoding of binary payloads, exactly as `requests` does. If not installed, it safely falls back to the HTTP header encoding.
+
 ## Features
 - True Asynchronous HTTP requests
 - 100% Identical exception mappings (e.g. `rqsts.exceptions.ConnectionError`)
