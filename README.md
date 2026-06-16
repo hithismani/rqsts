@@ -1,0 +1,127 @@
+# rqsts
+
+[![Test rqsts](https://github.com/hithismani/rqsts/actions/workflows/test.yml/badge.svg)](https://github.com/hithismani/rqsts/actions/workflows/test.yml)
+[![PyPI version](https://badge.fury.io/py/rqsts.svg)](https://badge.fury.io/py/rqsts)
+[![Python Versions](https://img.shields.io/pypi/pyversions/rqsts.svg)](https://pypi.org/project/rqsts/)
+
+`rqsts` is an async, drop-in replacement for the `requests` library, leveraging `aiohttp` for asynchronous HTTP requests. It provides the exact familiar API, exceptions, and properties that you are accustomed to in `requests`, while offering the performance benefits of asynchronous I/O.
+
+## Installation
+
+You can install `rqsts` using pip:
+
+```bash
+pip install rqsts
+```
+
+## Migration Guide from `requests`
+
+Migrating from `requests` to `rqsts` is designed to be as painless as possible. `rqsts` supports the identical exception hierarchy, status codes, and `kwargs` signature. 
+
+The only changes required are:
+1. Ensure you are running Python 3.7+ which supports `async`/`await` natively.
+2. Make the function enclosing the request an `async def`.
+3. Prefix all requests with `await`.
+4. Change `with requests.Session()` to `async with rqsts.Session()`.
+
+*Note: You do NOT need to `await response.json()` or `await response.text`. Because `rqsts` pre-fetches the body into memory by default, these properties remain completely synchronous just like standard `requests`! (Unless you explicitly pass `stream=True`)*
+
+### Before (`requests`)
+
+```python
+import requests
+from requests.exceptions import Timeout
+
+def fetch_data():
+    try:
+        response = requests.get('https://api.github.com/events', timeout=5)
+        print(response.status_code)
+        if response.ok:
+            return response.json()
+    except Timeout:
+        print("Request timed out")
+
+    with requests.Session() as session:
+        session.get("https://httpbin.org/get")
+```
+
+### After (`rqsts`)
+
+```python
+import asyncio
+import rqsts
+from rqsts.exceptions import Timeout
+
+async def fetch_data():
+    try:
+        # 1. Add `await`
+        response = await rqsts.get('https://api.github.com/events', timeout=5)
+        print(response.status_code)
+        if response.ok:
+            # Look ma, no await! `json()` is synchronous because
+            # rqsts pre-fetches the body automatically.
+            return response.json()
+    except Timeout:
+        print("Request timed out")
+
+    # 2. Add `async with`
+    async with rqsts.Session() as session:
+        await session.get("https://httpbin.org/get")
+
+asyncio.run(fetch_data())
+```
+
+## Streaming
+
+If you need to stream a large response without loading it into memory, set `stream=True`. The iteration methods become asynchronous generators:
+
+```python
+import rqsts
+
+async def download_file():
+    async with rqsts.Session() as session:
+        response = await session.get('https://example.com/large-file', stream=True)
+        async for chunk in response.iter_content(chunk_size=1024):
+            print(f"Received chunk of size {len(chunk)}")
+        await response.close()
+```
+
+## Advanced `aiohttp` Features Supported
+
+Because `rqsts` passes `**kwargs` directly down to the underlying `aiohttp.ClientSession.request()`, any specific `aiohttp` argument is natively supported! This includes:
+- `ssl_context`
+- `chunked`
+- `compress`
+- Custom `aiohttp.ClientTimeout` objects
+- ...and more.
+
+## Features
+- True Asynchronous HTTP requests
+- 100% Identical exception mappings (e.g. `rqsts.exceptions.ConnectionError`)
+- Synchronous attribute access (`response.text`, `response.content`, `response.ok`)
+- Support for sessions (`async with`)
+- Automatic handling of JSON data
+- Custom headers and cookies
+- File uploads
+- SSL Verification
+- Proxy support
+- Timeout handling
+
+## Requirements
+
+- Python 3.7+
+- aiohttp 3.7.0+
+
+## Contributing
+
+Contributions are welcome! We use `pipenv` for environment management. 
+Please run tests and type checking via:
+```bash
+pipenv sync --dev
+pipenv run pytest tests/
+pipenv run mypy src/rqsts
+```
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
