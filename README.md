@@ -6,6 +6,41 @@
 
 `rqsts` is an async, drop-in replacement for the `requests` library, leveraging `aiohttp` for asynchronous HTTP requests. It provides the exact familiar API, exceptions, and properties that you are accustomed to in `requests`, while offering the performance benefits of asynchronous I/O.
 
+## Why `rqsts`?
+
+While `aiohttp` is a fantastic and powerful async HTTP library, its syntax is notoriously verbose for simple requests. You are forced to manually manage connection pools using nested `async with` context managers, and you must explicitly `await` reading the response body.
+
+`rqsts` solves this by pre-managing the session and connection lifecycle for you, just like `requests` does!
+
+**The `aiohttp` way (Verbose & Tricky):**
+```python
+import aiohttp
+import asyncio
+
+async def fetch():
+    # Forced to manage the session context manually
+    async with aiohttp.ClientSession() as session:
+        # Forced to manage the response context manually
+        async with session.get('https://api.github.com/events') as response:
+            # Forced to explicitly await the body
+            data = await response.json()
+            return data
+```
+
+**The `rqsts` way (Clean & Simple):**
+```python
+import rqsts
+import asyncio
+
+async def fetch():
+    # One line. Just like `requests`.
+    response = await rqsts.get('https://api.github.com/events')
+    
+    # Body is already pre-fetched and synchronous!
+    data = response.json() 
+    return data
+```
+
 ## Installation
 
 You can install `rqsts` using pip:
