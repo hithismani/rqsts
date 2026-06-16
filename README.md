@@ -137,6 +137,13 @@ pip install charset_normalizer
 ```
 If installed, `rqsts` will automatically use it to guess the encoding of binary payloads, exactly as `requests` does. If not installed, it safely falls back to the HTTP header encoding.
 
+## Limitations (What isn't supported)
+
+`rqsts` is designed to cover the 99% use-case of `requests`. Because it is ultimately a wrapper around `aiohttp`, there are a few deep internal `requests` architectures that are not supported:
+- **Mutable `PreparedRequest` objects**: In `requests`, you can construct a request, mutate its headers/body, and then send it. In `rqsts`, the `Response.request` object is provided for inspection, but it is not meant to be heavily mutated and sent manually.
+- **`HTTPAdapter` Mounts**: `requests` allows you to mount custom `HTTPAdapter` classes to specific URL prefixes to define custom transport logic. This is not supported.
+- **Advanced Cookie Jars**: While basic session cookies work perfectly, `rqsts` does not implement `requests`'s exact cross-domain `RequestsCookieJar` persistence logic. 
+
 ## Features
 - True Asynchronous HTTP requests
 - 100% Identical exception mappings (e.g. `rqsts.exceptions.ConnectionError`)
